@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>nar4frame | Photography Without Limits</title>
+
+<meta name="description" content="Fine art landscape and nature photography by Ivan Adzikr.">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #111315;
+    color: #eeeae2;
+    font-family: Arial, sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+header {
+    height: 76px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #111315;
+}
+
+.logo {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    letter-spacing: -1px;
+}
+
+nav {
+    display: flex;
+    gap: 34px;
+    font-size: 13px;
+}
+
+nav a {
+    color: #d0d0cc;
+    transition: color .3s;
+}
+
+nav a:hover {
+    color: white;
+}
+
+.hero {
+    min-height: 570px;
+    background:
+    linear-gradient(90deg, rgba(10,15,20,.85), rgba(10,15,20,.08)),
+    url("images/hero.jpg") center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    padding: 8%;
+}
+
+.hero-content {
+    max-width: 520px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 5px;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(48px, 6vw, 76px);
+    font-weight: normal;
+    line-height: 1.05;
+    margin-bottom: 24px;
+}
+
+.hero p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #ddd;
+    max-width: 400px;
+}
+
+.button {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 13px 25px;
+    border: 1px solid #ddd;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.button:hover {
+    background: #eeeae2;
+    color: #111315;
+}
+
+section {
+    padding: 65px 8%;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.section-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 34px;
+    font-weight: normal;
+}
+
+.section-heading a {
+    font-size: 12px;
+}
+
+.artwork-grid,
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.artwork-card img,
+.collection-card img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    display: block;
+}
+
+.artwork-card h3 {
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: normal;
+    margin-top: 15px;
+}
+
+.collections {
+    padding-top: 25px;
+}
+
+.collection-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.collection-card img {
+    transition: transform .5s;
+}
+
+.collection-card:hover img {
+    transform: scale(1.04);
+}
+
+.collection-card h3 {
+    position: absolute;
+    bottom: 22px;
+    left: 24px;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: normal;
+    text-shadow: 0 2px 8px #000;
+}
+
+.artist {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 55px;
+    align-items: center;
+}
+
+.artist img {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+}
+
+.artist h2 {
+    font-family: Georgia, serif;
+    font-size: 35px;
+    font-weight: normal;
+    margin-bottom: 22px;
+}
+
+.artist p {
+    color: #c4c4c0;
+    font-size: 14px;
+    line-height: 1.9;
+    max-width: 650px;
+}
+
+.artist-name {
+    margin-top: 25px;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 23px;
+}
+
+footer {
+    border-top: 1px solid #303235;
+    padding: 35px 8%;
+    text-align: center;
+}
+
+footer .logo {
+    font-size: 25px;
+}
+
+footer p {
+    color: #999;
+    font-size: 11px;
+    margin-top: 13px;
+}
+
+.visitor {
+    margin-top: 18px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #888;
+}
+
+@media (max-width: 700px) {
+    header {
+        height: auto;
+        padding: 22px 6%;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    nav {
+        gap: 17px;
+        flex-wrap: wrap;
+        justify-content: center;
+        font-size: 11px;
+    }
+
+    .hero {
+        min-height: 480px;
+        padding: 8% 6%;
+    }
+
+    section {
+        padding: 45px 6%;
+    }
+
+    .artwork-grid,
+    .collection-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .artist {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .artist img {
+        max-width: 280px;
+    }
+
+    .section-heading h2 {
+        font-size: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="#" class="logo">nar4frame</a>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#artwork">Featured</a>
+        <a href="#collections">Collections</a>
+        <a href="#about">About</a>
+        <a href="mailto:hello@nar4frame.com">Contact</a>
+    </nav>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="hero-content">
+        <div class="eyebrow">PHOTOGRAPHY WITHOUT LIMITS</div>
+
+        <h1>Beyond<br>Every Frame</h1>
+
+        <p>
+            A visual journey through landscape,
+            nature, and the quiet beauty of
+            everyday places.
+        </p>
+
+        <a href="#collections" class="button">
+            Explore Collections →
+        </a>
+    </div>
+</section>
+
+<section id="artwork">
+    <div class="section-heading">
+        <h2>Featured Artwork</h2>
+        <a href="#collections">Explore All →</a>
+    </div>
+
+    <div class="artwork-grid">
+        <article class="artwork-card">
+            <img src="images/featured-landscape.jpg"
+                 alt="Landscape photography">
+            <h3>Landscape</h3>
+        </article>
+
+        <article class="artwork-card">
+            <img src="images/featured-nature.jpg"
+                 alt="Nature photography">
+            <h3>Nature</h3>
+        </article>
+    </div>
+</section>
+
+<section class="collections" id="collections">
+    <div class="section-heading">
+        <h2>Collections</h2>
+    </div>
+
+    <div class="collection-grid">
+        <a href="gallery.html?category=landscape"
+           class="collection-card">
+            <img src="images/landscape.jpg"
+                 alt="Landscape collection">
+            <h3>Landscape →</h3>
+        </a>
+
+        <a href="gallery.html?category=nature"
+           class="collection-card">
+            <img src="images/nature.jpg"
+                 alt="Nature collection">
+            <h3>Nature →</h3>
+        </a>
+    </div>
+</section>
+
+<section class="artist" id="about">
+    <img src="images/ivan-adzikr.jpg"
+         alt="Ivan Adzikr">
+
+    <div>
+        <h2>Artist Statement</h2>
+
+        <p>
+            Photography is my way of observing,
+            feeling, and connecting with the world.
+            Through landscape and nature photography,
+            I seek to capture quiet moments, natural
+            beauty, and perspectives that often go
+            unnoticed.
+        </p>
+
+        <p class="artist-name">Ivan Adzikr</p>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    <div class="logo">nar4frame</div>
+
+    <p>Photography Without Limits · Beyond Every Frame</p>
+
+    <p>Instagram: @nar4frame</p>
+
+    <div class="visitor">
+        WEBSITE VISITORS
+    </div>
+
+    <p>© 2026 nar4frame. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>
