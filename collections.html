@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Collections | nar4frame</title>
+<meta name="description" content="Explore landscape and nature photography by nar4frame.">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #111315;
+    color: #eeeae2;
+    font-family: Arial, sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+header {
+    height: 76px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #252729;
+}
+
+.logo {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    letter-spacing: -1px;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+    font-size: 13px;
+}
+
+nav a {
+    color: #ccc;
+}
+
+nav a:hover {
+    color: white;
+}
+
+.intro {
+    padding: 95px 8% 55px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(48px, 6vw, 76px);
+    font-weight: normal;
+    margin-bottom: 22px;
+}
+
+.intro p {
+    max-width: 500px;
+    color: #bbb;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.collections {
+    padding: 30px 8% 100px;
+}
+
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+}
+
+.card img {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    display: block;
+    transition: transform .6s;
+}
+
+.card:hover img {
+    transform: scale(1.04);
+}
+
+.card-content {
+    padding: 22px 0;
+}
+
+.card h2 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: normal;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.8;
+    max-width: 420px;
+}
+
+.explore {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 12px;
+    border-bottom: 1px solid #888;
+    padding-bottom: 7px;
+}
+
+footer {
+    border-top: 1px solid #303235;
+    padding: 35px 8%;
+    text-align: center;
+}
+
+footer .logo {
+    font-size: 25px;
+}
+
+footer p {
+    color: #999;
+    font-size: 11px;
+    margin-top: 13px;
+}
+
+@media(max-width:700px) {
+    header {
+        height: auto;
+        padding: 22px 6%;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    nav {
+        gap: 17px;
+        flex-wrap: wrap;
+        justify-content: center;
+        font-size: 11px;
+    }
+
+    .intro {
+        padding: 65px 6% 35px;
+    }
+
+    .collections {
+        padding: 20px 6% 65px;
+    }
+
+    .collection-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .card h2 {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">nar4frame</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#artwork">Featured</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="collections.html">Collections</a>
+        <a href="index.html#about">About</a>
+        <a href="mailto:hello@nar4frame.com">Contact</a>
+    </nav>
+</header>
+
+<main>
+
+<section class="intro">
+
+    <div class="eyebrow">NAR4FRAME PHOTOGRAPHY</div>
+
+    <h1>Collections</h1>
+
+    <p>
+        Explore a collection of photographs
+        capturing landscapes, nature, and
+        the quiet beauty of the world.
+    </p>
+
+</section>
+
+<section class="collections">
+
+    <div class="collection-grid">
+
+        <article class="card">
+
+            <img src="images/landscape.webp"
+                 alt="Landscape photography">
+
+            <div class="card-content">
+
+                <h2>Landscape</h2>
+
+                <p>
+                    Vast horizons, mountain scenery,
+                    dramatic skies, and the timeless
+                    beauty of natural landscapes.
+                </p>
+
+                <a href="gallery.html" class="explore">
+                    Explore Landscape →
+                </a>
+
+            </div>
+
+        </article>
+
+        <article class="card">
+
+            <img src="images/nature.webp"
+                 alt="Nature photography">
+
+            <div class="card-content">
+
+                <h2>Nature</h2>
+
+                <p>
+                    Natural details, wildlife,
+                    flowers, and the delicate
+                    beauty of the living world.
+                </p>
+
+                <a href="gallery.html" class="explore">
+                    Explore Nature →
+                </a>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+
+    <div class="logo">nar4frame</div>
+
+    <p>Photography Without Limits · Beyond Every Frame</p>
+
+    <p>Instagram: @nar4frame</p>
+
+    <p>© 2026 nar4frame. All Rights Reserved.</p>
+
+</footer>
+
+</body>
+</html>
