@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Contact | nar4frame</title>
+<meta name="description" content="Connect with nar4frame photography by Ivan Adzikr.">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #111315;
+    color: #eeeae2;
+    font-family: Arial, sans-serif;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+header {
+    height: 76px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #303235;
+}
+
+.logo {
+    font-family: Georgia, serif;
+    font-size: 30px;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+    font-size: 13px;
+}
+
+nav a {
+    color: #ccc;
+}
+
+nav a:hover {
+    color: white;
+}
+
+main {
+    min-height: 650px;
+    padding: 110px 8%;
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: #aaa;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(48px, 7vw, 76px);
+    font-weight: normal;
+}
+
+.description {
+    max-width: 560px;
+    color: #bbb;
+    font-size: 15px;
+    line-height: 1.9;
+    margin-top: 25px;
+}
+
+.contact-info {
+    margin-top: 65px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px;
+    max-width: 750px;
+}
+
+.contact-item {
+    border-top: 1px solid #444;
+    padding-top: 22px;
+}
+
+.contact-item h2 {
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: normal;
+    margin-bottom: 15px;
+}
+
+.contact-item p {
+    font-size: 14px;
+    color: #aaa;
+}
+
+.contact-item a:hover {
+    color: white;
+}
+
+footer {
+    border-top: 1px solid #303235;
+    padding: 40px 8%;
+    text-align: center;
+}
+
+footer .logo {
+    font-size: 25px;
+}
+
+footer p {
+    color: #999;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+@media(max-width:700px) {
+    header {
+        height: auto;
+        padding: 22px 6%;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+        font-size: 11px;
+    }
+
+    main {
+        padding: 75px 6%;
+    }
+
+    .contact-info {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">nar4frame</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#artwork">Featured</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="collections.html">Collections</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+</header>
+
+<main>
+
+    <div class="eyebrow">LET'S CONNECT</div>
+
+    <h1>Get in Touch</h1>
+
+    <p class="description">
+        For photography inquiries, collaborations,
+        print requests, or simply to connect
+        through photography, feel free to reach out.
+    </p>
+
+    <div class="contact-info">
+
+        <div class="contact-item">
+            <h2>Email</h2>
+            <p>
+                <a href="mailto:hello@nar4frame.com">
+                    hello@nar4frame.com
+                </a>
+            </p>
+        </div>
+
+        <div class="contact-item">
+            <h2>Instagram</h2>
+            <p>
+                <a href="https://www.instagram.com/nar4frame/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    @nar4frame →
+                </a>
+            </p>
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    <div class="logo">nar4frame</div>
+
+    <p>Photography Without Limits · Beyond Every Frame</p>
+
+    <p>Instagram: @nar4frame</p>
+
+    <p>© 2026 nar4frame. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>
