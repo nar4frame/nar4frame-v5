@@ -2,6 +2,26 @@ const API="https://api.github.com",OWNER="nar4frame",REPO="nar4frame-v5",BRANCH=
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});}
 function slugify(s){return s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"photo";}
 async function gh(path,token,options={}){const r=await fetch(API+path,{...options,headers:{"Accept":"application/vnd.github+json","Authorization":`Bearer ${token}`,"X-GitHub-Api-Version":"2022-11-28",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.message||`GitHub API error ${r.status}`);return data;}
+export async function onRequestGet({env}) {
+  const headers = {
+    "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+
+  const user = await fetch("https://api.github.com/user", {headers});
+  const repo = await fetch(
+    "https://api.github.com/repos/nar4frame/nar4frame-v5",
+    {headers}
+  );
+
+  return json({
+    token_status: user.status,
+    repository_status: repo.status,
+    repository: repo.ok ? "Accessible" : "Not accessible",
+    details: await repo.json()
+  });
+}
 export async function onRequestPost({request,env}){try{
 if(!env.ADMIN_KEY||!env.GITHUB_TOKEN)return json({error:"Admin is not configured."},500);
 if(request.headers.get("X-Admin-Key")!==env.ADMIN_KEY)return json({error:"Invalid Admin Key."},401);
