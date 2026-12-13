@@ -70,51 +70,18 @@ export async function onRequestGet({ env }) {
     return {
       status: response.status,
       message: data.message || "OK",
-      documentation: data.documentation_url || null,
-      request_id: response.headers.get("X-GitHub-Request-Id"),
-      accepted_permissions: response.headers.get(
-        "X-Accepted-GitHub-Permissions"
-      )
+      documentation: data.documentation_url || null
     };
   }
 
-  const user = await check("https://api.github.com/user");
-
+  const user = await check(`${API}/user`);
   const repository = await check(
-    "https://api.github.com/repos/nar4frame/nar4frame-v5"
+    `${API}/repos/${OWNER}/${REPO}`
   );
 
   return json({
     github_authentication: user,
     repository_access: repository
-  });
-}
-
-  const headers = {
-    "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
-    "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28"
-  };
-
-  const user = await fetch(`${API}/user`, { headers });
-  const repo = await fetch(
-    `${API}/repos/${OWNER}/${REPO}`,
-    { headers }
-  );
-
-  const userData = await user.json().catch(() => ({}));
-  const repoData = await repo.json().catch(() => ({}));
-
-  return json({
-    token_configured: true,
-    token_status: user.status,
-    github_user: userData.login || null,
-    repository_status: repo.status,
-    repository: repo.ok ? repoData.full_name : null,
-    can_push: repoData.permissions?.push ?? null,
-    message: repo.ok
-      ? "Repository accessible."
-      : repoData.message || "Repository not accessible."
   });
 }
 
@@ -148,7 +115,7 @@ export async function onRequestPost({ request, env }) {
       }, 400);
     }
 
-    if (!imageBase64 || imageBase64.length > 9_500_000) {
+    if (!imageBase64 || imageBase64.length > 9500000) {
       return json({
         error: "Image missing or too large."
       }, 400);
@@ -187,7 +154,7 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    // Upload image to GitHub
+    // Upload image
     await gh(
       `/repos/${OWNER}/${REPO}/contents/${imagePath}`,
       token,
