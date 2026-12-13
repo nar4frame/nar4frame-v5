@@ -54,11 +54,41 @@ function decodeBase64UTF8(content) {
 // CHECK API
 export async function onRequestGet({ env }) {
   if (!env.GITHUB_TOKEN) {
-    return json({
-      token_configured: false,
-      error: "GITHUB_TOKEN is missing in Cloudflare."
-    }, 500);
+    return json({ error: "GITHUB_TOKEN is missing." }, 500);
   }
+
+  const headers = {
+    "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+
+  async function check(url) {
+    const response = await fetch(url, { headers });
+    const data = await response.json().catch(() => ({}));
+
+    return {
+      status: response.status,
+      message: data.message || "OK",
+      documentation: data.documentation_url || null,
+      request_id: response.headers.get("X-GitHub-Request-Id"),
+      accepted_permissions: response.headers.get(
+        "X-Accepted-GitHub-Permissions"
+      )
+    };
+  }
+
+  const user = await check("https://api.github.com/user");
+
+  const repository = await check(
+    "https://api.github.com/repos/nar4frame/nar4frame-v5"
+  );
+
+  return json({
+    github_authentication: user,
+    repository_access: repository
+  });
+}
 
   const headers = {
     "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
