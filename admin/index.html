@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>nar4frame Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#242424;font:15px Arial,sans-serif}main{max-width:680px;margin:7vh auto;padding:0 22px}h1{font:normal 34px Georgia,serif;margin:0 0 8px}.lead{color:#777;margin:0 0 32px}label{display:block;margin:20px 0 8px}input,select{width:100%;padding:14px;border:1px solid #ddd;background:white;font:inherit}button{margin-top:24px;padding:15px 28px;border:0;background:#222;color:#fff;cursor:pointer}button:disabled{opacity:.5}#status{margin-top:18px;line-height:1.5;color:#555}#preview{display:none;width:100%;max-height:360px;object-fit:contain;margin-top:14px;background:#e9e8e4}small{color:#777}footer{margin-top:42px;color:#888;font-size:12px}
+</style></head><body><main>
+<h1>nar4frame Admin</h1><p class="lead">Manage your photography collection.</p>
+<form id="uploadForm">
+<label>Admin Key</label><input id="adminKey" type="password" autocomplete="current-password" required placeholder="Enter admin key">
+<label>Collection</label><select id="category"><option value="landscape">Landscape</option><option value="nature">Nature</option></select>
+<label>Photo Title</label><input id="title" maxlength="90" required placeholder="Enter photo title">
+<label>Location</label><input id="location" maxlength="120" placeholder="e.g. Mount Fuji, Japan">
+<label>Select Photo</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+<small>Image is resized to max 1800px wide and converted to WebP.</small><img id="preview" alt="Photo preview">
+<button id="submitButton" type="submit">Upload Photo</button><div id="status" role="status"></div>
+</form><footer>nar4frame · Photography Without Limits</footer></main>
+<script>
+const form=document.getElementById('uploadForm'),fileInput=document.getElementById('photo'),preview=document.getElementById('preview'),statusBox=document.getElementById('status'),button=document.getElementById('submitButton');let selectedFile=null;
+fileInput.addEventListener('change',()=>{selectedFile=fileInput.files[0]||null;if(!selectedFile){preview.style.display='none';return;}preview.src=URL.createObjectURL(selectedFile);preview.style.display='block';});
+function makeWebP(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,1800/img.width),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Could not process image.')),'image/webp',.84);};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Cannot read image.'));};img.src=url;});}
+function toBase64(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('Could not read image.'));r.readAsDataURL(blob);});}
+form.addEventListener('submit',async e=>{e.preventDefault();if(!selectedFile)return;button.disabled=true;statusBox.textContent='Preparing photo…';try{const blob=await makeWebP(selectedFile);if(blob.size>7*1024*1024)throw Error('Image is over 7 MB. Choose a smaller original.');statusBox.textContent='Uploading photo…';const res=await fetch('/api/photos',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':document.getElementById('adminKey').value},body:JSON.stringify({category:document.getElementById('category').value,title:document.getElementById('title').value.trim(),location:document.getElementById('location').value.trim(),imageBase64:await toBase64(blob)})});const result=await res.json().catch(()=>({error:'Unexpected server response.'}));if(!res.ok)throw Error(result.error||'Upload failed.');statusBox.textContent='Photo uploaded. Wait for deployment to finish, then check Gallery.';form.reset();selectedFile=null;preview.removeAttribute('src');preview.style.display='none';}catch(err){statusBox.textContent=err.message||'Upload failed.';}finally{button.disabled=false;}});
+</script></body></html>
