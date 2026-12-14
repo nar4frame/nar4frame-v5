@@ -2,7 +2,9 @@ export async function onRequestGet({ env }) {
     const query = `
         query {
             viewer {
-                accounts {
+                accounts(filter: {
+                    accountTag: "12ccbc16e60764e29cfc03d0f9412246"
+                }) {
                     accountTag
                 }
             }
