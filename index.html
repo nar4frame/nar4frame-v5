@@ -453,10 +453,15 @@ fetch("/api/audience")
     .then(data => {
         if (!data.success) return;
 
+        const continents = data.continents;
+
+        document.getElementById("audience-regions").textContent =
+            `ASIA ${continents.Asia} · EUROPE ${continents.Europe} · AMERICAS ${continents.Americas} · AFRICA ${continents.Africa} · OCEANIA ${continents.Oceania}`;
+
         document.getElementById("audience-total").textContent =
             data.totalVisits.toLocaleString("en-US") + " VISITS";
     })
-    .catch(error => {
+    .catch(() => {
         document.getElementById("audience-total").textContent =
             "DATA UNAVAILABLE";
     });
