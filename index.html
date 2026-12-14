@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>nar4frame | Photography Without Limits</title>
-
 <meta name="description" content="Fine art landscape and nature photography by Ivan Adzikr.">
 
 <style>
@@ -63,8 +62,8 @@ nav a:hover {
 .hero {
     min-height: 570px;
     background:
-    linear-gradient(90deg, rgba(10,15,20,.85), rgba(10,15,20,.08)),
-    url("images/hero.webp") center/cover no-repeat;
+        linear-gradient(90deg, rgba(10,15,20,.85), rgba(10,15,20,.08)),
+        url("images/hero.webp") center/cover no-repeat;
     display: flex;
     align-items: center;
     padding: 8%;
@@ -236,6 +235,36 @@ footer p {
     color: #888;
 }
 
+/* PHOTO PROTECTION */
+
+img {
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+    user-select: none;
+    pointer-events: none;
+}
+
+.artwork-card,
+.collection-card,
+.artist {
+    position: relative;
+}
+
+.artwork-card::after,
+.collection-card::after,
+.artist::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: transparent;
+    pointer-events: auto;
+}
+
+.collection-card::after {
+    cursor: pointer;
+}
+
 @media (max-width: 700px) {
     header {
         height: auto;
@@ -322,13 +351,15 @@ footer p {
     <div class="artwork-grid">
         <article class="artwork-card">
             <img src="images/featured-landscape.webp"
-                 alt="Landscape photography">
+                 alt="Landscape photography"
+                 draggable="false">
             <h3>Landscape</h3>
         </article>
 
         <article class="artwork-card">
             <img src="images/featured-nature.webp"
-                 alt="Nature photography">
+                 alt="Nature photography"
+                 draggable="false">
             <h3>Nature</h3>
         </article>
     </div>
@@ -343,14 +374,16 @@ footer p {
         <a href="gallery.html?category=landscape"
            class="collection-card">
             <img src="images/landscape.webp"
-                 alt="Landscape collection">
+                 alt="Landscape collection"
+                 draggable="false">
             <h3>Landscape →</h3>
         </a>
 
         <a href="gallery.html?category=nature"
            class="collection-card">
             <img src="images/nature.webp"
-                 alt="Nature collection">
+                 alt="Nature collection"
+                 draggable="false">
             <h3>Nature →</h3>
         </a>
     </div>
@@ -358,7 +391,8 @@ footer p {
 
 <section class="artist" id="about">
     <img src="images/ivan-adzikr.webp"
-         alt="Ivan Adzikr">
+         alt="Ivan Adzikr"
+         draggable="false">
 
     <div>
         <h2>Artist Statement</h2>
@@ -382,7 +416,6 @@ footer p {
     <div class="logo">nar4frame</div>
 
     <p>Photography Without Limits · Beyond Every Frame</p>
-
     <p>Instagram: @nar4frame</p>
 
     <div class="visitor">
@@ -391,6 +424,27 @@ footer p {
 
     <p>© 2026 nar4frame. All Rights Reserved.</p>
 </footer>
+
+<script>
+/* DISABLE RIGHT CLICK */
+document.addEventListener("contextmenu", function(event) {
+    event.preventDefault();
+});
+
+/* DISABLE IMAGE DRAG */
+document.addEventListener("dragstart", function(event) {
+    if (event.target.tagName === "IMG") {
+        event.preventDefault();
+    }
+});
+
+/* DISABLE IMAGE SELECTION */
+document.addEventListener("selectstart", function(event) {
+    if (event.target.tagName === "IMG") {
+        event.preventDefault();
+    }
+});
+</script>
 
 </body>
 </html>
