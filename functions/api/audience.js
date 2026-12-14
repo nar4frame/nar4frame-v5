@@ -1,4 +1,4 @@
-const ACCOUNT_ID = "12ccb16e60764e29cf03d0f9412246";
+const ACCOUNT_ID = "12ccbc16e60764e29cfc03d0f9412246";
 const SITE_TAG = "ae3d1a597a8b4c2db4668274ba8edc42";
 
 const GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
