@@ -8,10 +8,7 @@ export async function onRequestGet({ env }) {
         const token = env.CF_ANALYTICS_TOKEN;
 
         if (!token) {
-            return Response.json(
-                { error: "Analytics token is not configured." },
-                { status: 500 }
-            );
+            throw new Error("CF_ANALYTICS_TOKEN is missing.");
         }
 
         const end = new Date();
@@ -56,20 +53,22 @@ export async function onRequestGet({ env }) {
             body: JSON.stringify({ query })
         });
 
-        if (!response.ok) {
-            throw new Error("Cloudflare Analytics request failed.");
-        }
-
         const result = await response.json();
 
+        if (!response.ok) {
+            throw new Error(
+                `Cloudflare HTTP ${response.status}: ${JSON.stringify(result.errors || result)}`
+            );
+        }
+
         if (result.errors) {
-            throw new Error("Cloudflare GraphQL returned an error.");
+            throw new Error(
+                `GraphQL error: ${JSON.stringify(result.errors)}`
+            );
         }
 
         const accounts = result.data?.viewer?.accounts || [];
-
-        const rows =
-            accounts[0]?.rumPageloadEventsAdaptiveGroups || [];
+        const rows = accounts[0]?.rumPageloadEventsAdaptiveGroups || [];
 
         const countries = rows.map(row => ({
             country: row.dimensions.countryName,
@@ -81,27 +80,17 @@ export async function onRequestGet({ env }) {
             0
         );
 
-        return Response.json(
-            {
-                success: true,
-                period: "30 days",
-                totalVisits,
-                countries
-            },
-            {
-                headers: {
-                    "Cache-Control": "public, max-age=1800"
-                }
-            }
-        );
+        return Response.json({
+            success: true,
+            period: "30 days",
+            totalVisits,
+            countries
+        });
 
     } catch (error) {
-        return Response.json(
-            {
-                success: false,
-                error: "Unable to retrieve audience statistics."
-            },
-            { status: 500 }
-        );
+        return Response.json({
+            success: false,
+            error: error.message
+        }, { status: 500 });
     }
 }
