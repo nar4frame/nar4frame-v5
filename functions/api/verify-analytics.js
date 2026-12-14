@@ -1,10 +1,23 @@
 export async function onRequestGet({ env }) {
-    const response = await fetch(
-        "https://api.cloudflare.com/client/v4/accounts/12ccbc16e60764e29cfc03d0f9412246/tokens/verify",
-        {
-            headers: {
-                "Authorization": `Bearer ${env.CF_ANALYTICS_TOKEN}`
+    const query = `
+        query {
+            viewer {
+                accounts {
+                    accountTag
+                }
             }
+        }
+    `;
+
+    const response = await fetch(
+        "https://api.cloudflare.com/client/v4/graphql",
+        {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${env.CF_ANALYTICS_TOKEN}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ query })
         }
     );
 
@@ -12,8 +25,7 @@ export async function onRequestGet({ env }) {
 
     return Response.json({
         http_status: response.status,
-        success: result.success,
-        result: result.result || null,
+        data: result.data || null,
         errors: result.errors || []
     });
 }
