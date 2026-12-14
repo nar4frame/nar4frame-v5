@@ -1,3 +1,4 @@
+```javascript
 const API = "https://api.github.com";
 const OWNER = "nar4frame";
 const REPO = "nar4frame-v5";
@@ -30,6 +31,7 @@ async function gh(path, token, options = {}) {
       "Accept": "application/vnd.github+json",
       "Authorization": `Bearer ${token}`,
       "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "nar4frame-v5-admin",
       ...(options.headers || {})
     }
   });
@@ -51,7 +53,7 @@ function decodeBase64UTF8(content) {
   return new TextDecoder().decode(bytes);
 }
 
-// CHECK API
+// CHECK GITHUB API
 export async function onRequestGet({ env }) {
   if (!env.GITHUB_TOKEN) {
     return json({ error: "GITHUB_TOKEN is missing." }, 500);
@@ -60,25 +62,27 @@ export async function onRequestGet({ env }) {
   const headers = {
     "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
     "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28"
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "nar4frame-v5-admin"
   };
 
   async function check(url) {
-  const response = await fetch(url, { headers });
-  const raw = await response.text();
+    const response = await fetch(url, { headers });
+    const raw = await response.text();
 
-  return {
-    status: response.status,
-    response: raw,
-    request_id: response.headers.get("X-GitHub-Request-Id"),
-    rate_limit: response.headers.get("X-RateLimit-Remaining"),
-    accepted_permissions: response.headers.get(
-      "X-Accepted-GitHub-Permissions"
-    )
-  };
-}
+    return {
+      status: response.status,
+      response: raw,
+      request_id: response.headers.get("X-GitHub-Request-Id"),
+      rate_limit: response.headers.get("X-RateLimit-Remaining"),
+      accepted_permissions: response.headers.get(
+        "X-Accepted-GitHub-Permissions"
+      )
+    };
+  }
 
   const user = await check(`${API}/user`);
+
   const repository = await check(
     `${API}/repos/${OWNER}/${REPO}`
   );
@@ -126,6 +130,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const now = new Date();
+
     const stamp = now.toISOString()
       .replace(/[-:T.Z]/g, "")
       .slice(0, 14);
@@ -136,7 +141,7 @@ export async function onRequestPost({ request, env }) {
     const imagePath = `images/uploads/${filename}`;
     const token = env.GITHUB_TOKEN;
 
-    // Read existing photo database
+    // READ PHOTO DATABASE
     let photos = [];
     let dataSha = null;
 
@@ -152,13 +157,14 @@ export async function onRequestPost({ request, env }) {
       if (!Array.isArray(photos)) {
         photos = [];
       }
+
     } catch (error) {
       if (!error.message.includes("GitHub API 404")) {
         throw error;
       }
     }
 
-    // Upload image
+    // UPLOAD IMAGE
     await gh(
       `/repos/${OWNER}/${REPO}/contents/${imagePath}`,
       token,
@@ -175,7 +181,7 @@ export async function onRequestPost({ request, env }) {
       }
     );
 
-    // Add photo information
+    // ADD PHOTO INFORMATION
     const photo = {
       id: `${stamp}-${slugify(title)}`,
       category,
@@ -195,7 +201,7 @@ export async function onRequestPost({ request, env }) {
       )
     );
 
-    // Update photo database
+    // UPDATE PHOTO DATABASE
     await gh(
       `/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`,
       token,
@@ -226,3 +232,4 @@ export async function onRequestPost({ request, env }) {
     }, 500);
   }
 }
+```
