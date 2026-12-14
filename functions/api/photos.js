@@ -59,57 +59,71 @@ function decodeBase64UTF8(content) {
   return new TextDecoder().decode(bytes);
 }
 
-// CHECK GITHUB API
-export async function onRequestGet({ env }) {
-  if (!env.GITHUB_TOKEN) {
-    return json({ error: "GITHUB_TOKEN is missing." }, 500);
-  }
-
-  const headers = {
-    "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
-    "Accept": "application/vnd.github+json",
-    "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "nar4frame-v5-admin"
-  };
-
-  async function check(url) {
-    const response = await fetch(url, { headers });
-    const raw = await response.text();
-
-    return {
-      status: response.status,
-      response: raw,
-      request_id: response.headers.get("X-GitHub-Request-Id"),
-      rate_limit: response.headers.get("X-RateLimit-Remaining"),
-      accepted_permissions: response.headers.get(
-        "X-Accepted-GitHub-Permissions"
-      )
-    };
-  }
-
-  const user = await check(`${API}/user`);
-
-  const repository = await check(
-    `${API}/repos/${OWNER}/${REPO}`
+async function readPhotos(token) {
+  const file = await gh(
+    `/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=${BRANCH}`,
+    token
   );
 
-  return json({
-    github_authentication: user,
-    repository_access: repository
-  });
+  return {
+    photos: JSON.parse(decodeBase64UTF8(file.content)),
+    sha: file.sha
+  };
+}
+
+async function savePhotos(photos, sha, token) {
+  const encoded = btoa(
+    unescape(encodeURIComponent(JSON.stringify(photos, null, 2)))
+  );
+
+  return gh(
+    `/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`,
+    token,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        message: "Update gallery photo index",
+        content: encoded,
+        branch: BRANCH,
+        sha
+      })
+    }
+  );
+}
+
+function authorized(request, env) {
+  return env.ADMIN_KEY &&
+    request.headers.get("X-Admin-Key") === env.ADMIN_KEY;
+}
+
+// GET PHOTO LIST
+export async function onRequestGet({ request, env }) {
+  try {
+    if (!authorized(request, env)) {
+      return json({ error: "Unauthorized." }, 401);
+    }
+
+    const { photos } = await readPhotos(env.GITHUB_TOKEN);
+
+    return json({
+      success: true,
+      photos: Array.isArray(photos) ? photos : []
+    });
+
+  } catch (error) {
+    return json({ success: false, error: error.message }, 500);
+  }
 }
 
 // UPLOAD PHOTO
 export async function onRequestPost({ request, env }) {
   try {
-    if (!env.ADMIN_KEY || !env.GITHUB_TOKEN) {
-      return json({
-        error: "Admin is not configured in Cloudflare."
-      }, 500);
+    if (!authorized(request, env)) {
+      return json({ error: "Invalid Admin Key." }, 401);
     }
 
-    if (request.headers.get("X-Admin-Key") !== env.ADMIN_KEY) {
-      return json({ error: "Invalid Admin Key." }, 401);
+    if (!env.GITHUB_TOKEN) {
+      return json({ error: "GITHUB_TOKEN is missing." }, 500);
     }
 
     const body = await request.json();
@@ -124,15 +138,11 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (!title || title.length > 90) {
-      return json({
-        error: "Enter a title (maximum 90 characters)."
-      }, 400);
+      return json({ error: "Invalid photo title." }, 400);
     }
 
     if (!imageBase64 || imageBase64.length > 9500000) {
-      return json({
-        error: "Image missing or too large."
-      }, 400);
+      return json({ error: "Image missing or too large." }, 400);
     }
 
     const now = new Date();
@@ -145,40 +155,14 @@ export async function onRequestPost({ request, env }) {
       `${category}-${stamp}-${slugify(title)}.webp`;
 
     const imagePath = `images/uploads/${filename}`;
-    const token = env.GITHUB_TOKEN;
 
-    // READ PHOTO DATABASE
-    let photos = [];
-    let dataSha = null;
+    const { photos, sha } = await readPhotos(env.GITHUB_TOKEN);
 
-    try {
-      const old = await gh(
-        `/repos/${OWNER}/${REPO}/contents/${DATA_PATH}?ref=${BRANCH}`,
-        token
-      );
-
-      dataSha = old.sha;
-      photos = JSON.parse(decodeBase64UTF8(old.content));
-
-      if (!Array.isArray(photos)) {
-        photos = [];
-      }
-
-    } catch (error) {
-      if (!error.message.includes("GitHub API 404")) {
-        throw error;
-      }
-    }
-
-    // UPLOAD IMAGE
-    await gh(
+    const upload = await gh(
       `/repos/${OWNER}/${REPO}/contents/${imagePath}`,
-      token,
+      env.GITHUB_TOKEN,
       {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
         body: JSON.stringify({
           message: `Add ${category} photo: ${title}`,
           content: imageBase64,
@@ -187,7 +171,6 @@ export async function onRequestPost({ request, env }) {
       }
     );
 
-    // ADD PHOTO INFORMATION
     const photo = {
       id: `${stamp}-${slugify(title)}`,
       category,
@@ -199,31 +182,7 @@ export async function onRequestPost({ request, env }) {
 
     photos.unshift(photo);
 
-    const encoded = btoa(
-      unescape(
-        encodeURIComponent(
-          JSON.stringify(photos, null, 2)
-        )
-      )
-    );
-
-    // UPDATE PHOTO DATABASE
-    await gh(
-      `/repos/${OWNER}/${REPO}/contents/${DATA_PATH}`,
-      token,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: "Update gallery photo index",
-          content: encoded,
-          branch: BRANCH,
-          ...(dataSha ? { sha: dataSha } : {})
-        })
-      }
-    );
+    await savePhotos(photos, sha, env.GITHUB_TOKEN);
 
     return json({
       success: true,
@@ -235,6 +194,95 @@ export async function onRequestPost({ request, env }) {
     return json({
       success: false,
       error: error.message || "Upload failed."
+    }, 500);
+  }
+}
+
+// DELETE PHOTO
+export async function onRequestDelete({ request, env }) {
+  try {
+    if (!authorized(request, env)) {
+      return json({ error: "Invalid Admin Key." }, 401);
+    }
+
+    if (!env.GITHUB_TOKEN) {
+      return json({ error: "GITHUB_TOKEN is missing." }, 500);
+    }
+
+    const body = await request.json();
+    const id = String(body.id || "");
+
+    if (!id) {
+      return json({ error: "Photo ID is required." }, 400);
+    }
+
+    const { photos, sha } = await readPhotos(env.GITHUB_TOKEN);
+
+    const index = photos.findIndex(photo => photo.id === id);
+
+    if (index === -1) {
+      return json({ error: "Photo not found." }, 404);
+    }
+
+    const photo = photos[index];
+
+    if (
+      typeof photo.image !== "string" ||
+      !photo.image.startsWith("images/uploads/") ||
+      photo.image.includes("..")
+    ) {
+      return json({
+        error: "Invalid image path. Photo was not deleted."
+      }, 400);
+    }
+
+    // Remove from gallery database first
+    photos.splice(index, 1);
+
+    await savePhotos(photos, sha, env.GITHUB_TOKEN);
+
+    // Delete image from GitHub
+    let imageDeleted = false;
+
+    try {
+      const imageFile = await gh(
+        `/repos/${OWNER}/${REPO}/contents/${photo.image}?ref=${BRANCH}`,
+        env.GITHUB_TOKEN
+      );
+
+      await gh(
+        `/repos/${OWNER}/${REPO}/contents/${photo.image}`,
+        env.GITHUB_TOKEN,
+        {
+          method: "DELETE",
+          body: JSON.stringify({
+            message: `Delete photo: ${photo.title}`,
+            sha: imageFile.sha,
+            branch: BRANCH
+          })
+        }
+      );
+
+      imageDeleted = true;
+
+    } catch (error) {
+      return json({
+        success: true,
+        warning: "Photo removed from gallery, but image cleanup failed.",
+        details: error.message
+      });
+    }
+
+    return json({
+      success: true,
+      imageDeleted,
+      message: "Photo deleted successfully."
+    });
+
+  } catch (error) {
+    return json({
+      success: false,
+      error: error.message || "Delete failed."
     }, 500);
   }
 }
