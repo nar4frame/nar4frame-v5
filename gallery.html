@@ -119,7 +119,6 @@ h1 {
     overflow: hidden;
 }
 
-/* IMAGE PROTECTION LAYER */
 .gallery-card::before {
     content: "";
     position: absolute;
@@ -162,10 +161,6 @@ h1 {
     font-size: 11px;
     margin-top: 8px;
     letter-spacing: 1px;
-}
-
-.empty {
-    display: none;
 }
 
 footer {
@@ -323,52 +318,7 @@ body.viewer-open {
     </div>
 
     <div class="gallery-grid">
-
-        <article class="gallery-card" data-category="landscape">
-            <img src="images/landscape.webp"
-                 alt="Landscape photography"
-                 loading="lazy"
-                 draggable="false">
-            <h2>Landscape</h2>
-            <p>LANDSCAPE PHOTOGRAPHY</p>
-        </article>
-
-        <article class="gallery-card" data-category="landscape">
-            <img src="images/landscape-001.webp"
-                 alt="Landscape photography"
-                 loading="lazy"
-                 draggable="false">
-            <h2>Landscape 02</h2>
-            <p>LANDSCAPE PHOTOGRAPHY</p>
-        </article>
-
-        <article class="gallery-card" data-category="landscape">
-            <img src="images/landscape-002.webp"
-                 alt="Landscape photography"
-                 loading="lazy"
-                 draggable="false">
-            <h2>Landscape 03</h2>
-            <p>LANDSCAPE PHOTOGRAPHY</p>
-        </article>
-
-        <article class="gallery-card" data-category="nature">
-            <img src="images/nature.webp"
-                 alt="Nature photography"
-                 loading="lazy"
-                 draggable="false">
-            <h2>Nature</h2>
-            <p>NATURE PHOTOGRAPHY</p>
-        </article>
-
-        <article class="gallery-card" data-category="nature">
-            <img src="images/nature-001.webp"
-                 alt="Nature photography"
-                 loading="lazy"
-                 draggable="false">
-            <h2>Nature 02</h2>
-            <p>NATURE PHOTOGRAPHY</p>
-        </article>
-
+        <!-- Photos are loaded automatically from Admin uploads. -->
     </div>
 
 </section>
@@ -464,7 +414,7 @@ function closePhoto() {
 }
 
 
-/* CLICK PHOTO - INCLUDING ADMIN UPLOAD PHOTOS */
+/* CLICK PHOTO */
 
 document.addEventListener("click", event => {
 
@@ -500,7 +450,7 @@ document.addEventListener("click", event => {
 viewerClose.addEventListener("click", closePhoto);
 
 
-/* CLOSE WHEN CLICKING OUTSIDE PHOTO */
+/* CLOSE OUTSIDE PHOTO */
 
 photoViewer.addEventListener("click", event => {
 
@@ -559,6 +509,7 @@ document.addEventListener("selectstart", event => {
 
 </script>
 
+<!-- DO NOT REMOVE: ADMIN PHOTO LOADER -->
 <script src="gallery-addon.js"></script>
 
 </body>
