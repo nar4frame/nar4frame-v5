@@ -114,16 +114,32 @@ h1 {
     gap: 35px 25px;
 }
 
+.gallery-card {
+    position: relative;
+    overflow: hidden;
+}
+
+/* TRANSPARENT IMAGE PROTECTION LAYER */
+.gallery-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    background: transparent;
+    z-index: 2;
+    cursor: default;
+}
+
 .gallery-card img {
     width: 100%;
     aspect-ratio: 3 / 2;
     object-fit: cover;
     display: block;
     transition: transform .4s;
-}
-
-.gallery-card {
-    overflow: hidden;
+    -webkit-user-drag: none;
+    user-select: none;
 }
 
 .gallery-card:hover img {
@@ -131,6 +147,8 @@ h1 {
 }
 
 .gallery-card h2 {
+    position: relative;
+    z-index: 3;
     font-family: Georgia, serif;
     font-size: 23px;
     font-weight: normal;
@@ -138,6 +156,8 @@ h1 {
 }
 
 .gallery-card p {
+    position: relative;
+    z-index: 3;
     color: #888;
     font-size: 11px;
     margin-top: 8px;
@@ -165,7 +185,6 @@ footer p {
 }
 
 @media (max-width: 700px) {
-
     header {
         height: auto;
         padding: 22px 6%;
@@ -246,51 +265,47 @@ footer p {
 
     <div class="gallery-grid">
 
-    <article class="gallery-card" data-category="landscape">
-        <img src="images/landscape.webp"
-             alt="Landscape photography"
-             loading="lazy">
-        <h2>Landscape</h2>
-        <p>LANDSCAPE PHOTOGRAPHY</p>
-    </article>
+        <article class="gallery-card" data-category="landscape">
+            <img src="images/landscape.webp"
+                 alt="Landscape photography"
+                 loading="lazy">
+            <h2>Landscape</h2>
+            <p>LANDSCAPE PHOTOGRAPHY</p>
+        </article>
 
-    <article class="gallery-card" data-category="landscape">
-        <img src="images/landscape-001.webp"
-             alt="Landscape photography"
-             loading="lazy">
-        <h2>Landscape 02</h2>
-        <p>LANDSCAPE PHOTOGRAPHY</p>
-    </article>
+        <article class="gallery-card" data-category="landscape">
+            <img src="images/landscape-001.webp"
+                 alt="Landscape photography"
+                 loading="lazy">
+            <h2>Landscape 02</h2>
+            <p>LANDSCAPE PHOTOGRAPHY</p>
+        </article>
 
-     <article class="gallery-card" data-category="landscape">
+        <article class="gallery-card" data-category="landscape">
+            <img src="images/landscape-002.webp"
+                 alt="Landscape photography"
+                 loading="lazy">
+            <h2>Landscape 03</h2>
+            <p>LANDSCAPE PHOTOGRAPHY</p>
+        </article>
 
-    <img src="images/landscape-002.webp"
-         alt="Landscape photography"
-         loading="lazy">
+        <article class="gallery-card" data-category="nature">
+            <img src="images/nature.webp"
+                 alt="Nature photography"
+                 loading="lazy">
+            <h2>Nature</h2>
+            <p>NATURE PHOTOGRAPHY</p>
+        </article>
 
-    <h2>Landscape 03</h2>
+        <article class="gallery-card" data-category="nature">
+            <img src="images/nature-001.webp"
+                 alt="Nature photography"
+                 loading="lazy">
+            <h2>Nature 02</h2>
+            <p>NATURE PHOTOGRAPHY</p>
+        </article>
 
-    <p>LANDSCAPE PHOTOGRAPHY</p>
-
-</article>   
-
-    <article class="gallery-card" data-category="nature">
-        <img src="images/nature.webp"
-             alt="Nature photography"
-             loading="lazy">
-        <h2>Nature</h2>
-        <p>NATURE PHOTOGRAPHY</p>
-    </article>
-
-    <article class="gallery-card" data-category="nature">
-        <img src="images/nature-001.webp"
-             alt="Nature photography"
-             loading="lazy">
-        <h2>Nature 02</h2>
-        <p>NATURE PHOTOGRAPHY</p>
-    </article>
-
-</div>
+    </div>
 
 </section>
 
@@ -309,7 +324,7 @@ footer p {
 </footer>
 
 <script>
-
+/* GALLERY FILTER */
 const filters = document.querySelectorAll(".filter");
 const cards = document.querySelectorAll(".gallery-card");
 
@@ -323,8 +338,7 @@ filters.forEach(button => {
 
         button.classList.add("active");
 
-        cards.forEach(card => {
-
+        document.querySelectorAll(".gallery-card").forEach(card => {
             if (
                 category === "all" ||
                 card.dataset.category === category
@@ -333,15 +347,33 @@ filters.forEach(button => {
             } else {
                 card.style.display = "none";
             }
-
         });
 
     });
 
 });
 
+/* DISABLE IMAGE CONTEXT MENU AND DRAG */
+document.addEventListener("contextmenu", event => {
+    if (event.target.closest(".gallery-card")) {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener("dragstart", event => {
+    if (event.target.closest(".gallery-card")) {
+        event.preventDefault();
+    }
+});
+
+document.addEventListener("selectstart", event => {
+    if (event.target.closest(".gallery-card")) {
+        event.preventDefault();
+    }
+});
 </script>
 
-<script src="gallery-addon.js"></script>    
+<script src="gallery-addon.js"></script>
+
 </body>
 </html>
