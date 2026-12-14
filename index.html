@@ -447,6 +447,19 @@ document.addEventListener("selectstart", function(event) {
     }
 });
 </script>
+<script>
+fetch("/api/audience")
+    .then(response => response.json())
+    .then(data => {
+        if (!data.success) return;
 
+        document.getElementById("audience-total").textContent =
+            data.totalVisits.toLocaleString("en-US") + " VISITS";
+    })
+    .catch(error => {
+        document.getElementById("audience-total").textContent =
+            "DATA UNAVAILABLE";
+    });
+</script>
 </body>
 </html>
