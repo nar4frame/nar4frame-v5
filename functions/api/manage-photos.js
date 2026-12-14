@@ -62,8 +62,13 @@ async function getPhotos(token) {
     };
 }
 
+// LOAD PHOTO LIST
 export async function onRequestGet({ request, env }) {
     try {
+        if (!env.ADMIN_KEY || !env.GITHUB_TOKEN) {
+            return json({ error: "Admin is not configured." }, 500);
+        }
+
         if (request.headers.get("X-Admin-Key") !== env.ADMIN_KEY) {
             return json({ error: "Invalid Admin Key." }, 401);
         }
@@ -83,8 +88,13 @@ export async function onRequestGet({ request, env }) {
     }
 }
 
+// DELETE PHOTO
 export async function onRequestDelete({ request, env }) {
     try {
+        if (!env.ADMIN_KEY || !env.GITHUB_TOKEN) {
+            return json({ error: "Admin is not configured." }, 500);
+        }
+
         if (request.headers.get("X-Admin-Key") !== env.ADMIN_KEY) {
             return json({ error: "Invalid Admin Key." }, 401);
         }
@@ -97,12 +107,25 @@ export async function onRequestDelete({ request, env }) {
         }
 
         const { sha, photos } = await getPhotos(env.GITHUB_TOKEN);
+
         const photo = photos.find(item => item.id === photoId);
 
         if (!photo) {
             return json({ error: "Photo not found." }, 404);
         }
 
+        const imagePath = String(photo.image || "");
+
+        if (
+            !imagePath.startsWith("images/") ||
+            imagePath.includes("..") ||
+            imagePath.startsWith("/") ||
+            imagePath.includes("\\")
+        ) {
+            return json({ error: "Invalid image path." }, 400);
+        }
+
+        // REMOVE PHOTO FROM DATABASE
         const updatedPhotos = photos.filter(
             item => item.id !== photoId
         );
@@ -121,7 +144,7 @@ export async function onRequestDelete({ request, env }) {
             {
                 method: "PUT",
                 body: JSON.stringify({
-                    message: `Delete photo record: ${photo.title}`,
+                    message: `Delete photo: ${photo.title}`,
                     content: encoded,
                     sha,
                     branch: BRANCH
@@ -129,16 +152,50 @@ export async function onRequestDelete({ request, env }) {
             }
         );
 
+        // DELETE PHYSICAL IMAGE FROM GITHUB
+        let imageDeleted = false;
+
+        try {
+            const imageFile = await gh(
+                `/repos/${OWNER}/${REPO}/contents/${imagePath}?ref=${BRANCH}`,
+                env.GITHUB_TOKEN
+            );
+
+            await gh(
+                `/repos/${OWNER}/${REPO}/contents/${imagePath}`,
+                env.GITHUB_TOKEN,
+                {
+                    method: "DELETE",
+                    body: JSON.stringify({
+                        message: `Delete image: ${photo.title}`,
+                        sha: imageFile.sha,
+                        branch: BRANCH
+                    })
+                }
+            );
+
+            imageDeleted = true;
+
+        } catch (error) {
+            return json({
+                success: true,
+                message: "Photo removed from Gallery, but image file could not be deleted.",
+                imageDeleted: false,
+                warning: error.message
+            });
+        }
+
         return json({
             success: true,
-            message: "Photo removed from gallery.",
+            message: "Photo and image file deleted successfully.",
+            imageDeleted: true,
             deleted: photo
         });
 
     } catch (error) {
         return json({
             success: false,
-            error: error.message
+            error: error.message || "Delete failed."
         }, 500);
     }
 }
