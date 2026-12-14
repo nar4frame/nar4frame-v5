@@ -64,15 +64,19 @@ export async function onRequestGet({ env }) {
   };
 
   async function check(url) {
-    const response = await fetch(url, { headers });
-    const data = await response.json().catch(() => ({}));
+  const response = await fetch(url, { headers });
+  const raw = await response.text();
 
-    return {
-      status: response.status,
-      message: data.message || "OK",
-      documentation: data.documentation_url || null
-    };
-  }
+  return {
+    status: response.status,
+    response: raw,
+    request_id: response.headers.get("X-GitHub-Request-Id"),
+    rate_limit: response.headers.get("X-RateLimit-Remaining"),
+    accepted_permissions: response.headers.get(
+      "X-Accepted-GitHub-Permissions"
+    )
+  };
+}
 
   const user = await check(`${API}/user`);
   const repository = await check(
