@@ -1,4 +1,3 @@
-```javascript
 const API = "https://api.github.com";
 const OWNER = "nar4frame";
 const REPO = "nar4frame-v5";
@@ -36,7 +35,14 @@ async function gh(path, token, options = {}) {
     }
   });
 
-  const data = await response.json().catch(() => ({}));
+  const raw = await response.text();
+  let data = {};
+
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = { message: raw };
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -232,4 +238,3 @@ export async function onRequestPost({ request, env }) {
     }, 500);
   }
 }
-```
