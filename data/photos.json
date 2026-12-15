@@ -1,5 +1,13 @@
 [
   {
+    "id": "20261215113032-the-silent-giant",
+    "category": "landscape",
+    "title": "The Silent Giant",
+    "location": "Mt. Fuji, Japan",
+    "image": "images/uploads/landscape-20261215113032-the-silent-giant.webp",
+    "createdAt": "2026-12-15T11:30:32.430Z"
+  },
+  {
     "id": "20261215112931-under-the-open-sky",
     "category": "landscape",
     "title": "Under the Open Sky",
