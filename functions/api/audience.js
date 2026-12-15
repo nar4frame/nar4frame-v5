@@ -3,23 +3,6 @@ const SITE_TAG = "dc4e88d88af74072923afab47efbbc9e";
 
 const GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
 
-const CONTINENTS = {
-    Asia: "AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TL TM TR TW UZ VN YE",
-    Europe: "AD AL AT AX BA BE BG BY CH CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM UA VA",
-    Africa: "AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RW SC SD SL SN SO SS ST SZ TD TG TN TZ UG ZA ZM ZW",
-    Americas: "AG AR AW BB BZ BO BR BS CA CL CO CR CU DM DO EC GD GT GY HN HT JM KN LC MX NI PA PE PR PY SR SV TT US UY VC VE",
-    Oceania: "AS AU FJ FM GU KI MH MP NC NR NZ PF PG PW SB TO TV VU WS"
-};
-
-function getContinent(country) {
-    for (const [continent, countries] of Object.entries(CONTINENTS)) {
-        if (countries.split(" ").includes(country)) {
-            return continent;
-        }
-    }
-    return null;
-}
-
 export async function onRequestGet({ env }) {
     try {
         const token = env.CF_ANALYTICS_TOKEN;
@@ -38,8 +21,26 @@ export async function onRequestGet({ env }) {
                     accounts(filter: {
                         accountTag: "${ACCOUNT_ID}"
                     }) {
-                        rumPageloadEventsAdaptiveGroups(
-                            limit: 100
+                        allSites: rumPageloadEventsAdaptiveGroups(
+                            limit: 10
+                            filter: {
+                                datetime_geq: "${start.toISOString()}"
+                                datetime_leq: "${end.toISOString()}"
+                            }
+                            orderBy: [sum_visits_DESC]
+                        ) {
+                            count
+                            sum {
+                                visits
+                            }
+                            dimensions {
+                                countryName
+                                requestHost
+                            }
+                        }
+
+                        selectedSite: rumPageloadEventsAdaptiveGroups(
+                            limit: 10
                             filter: {
                                 siteTag: "${SITE_TAG}"
                                 datetime_geq: "${start.toISOString()}"
@@ -47,11 +48,13 @@ export async function onRequestGet({ env }) {
                             }
                             orderBy: [sum_visits_DESC]
                         ) {
+                            count
                             sum {
                                 visits
                             }
                             dimensions {
                                 countryName
+                                requestHost
                             }
                         }
                     }
@@ -71,41 +74,28 @@ export async function onRequestGet({ env }) {
         const result = await response.json();
 
         if (!response.ok || result.errors) {
-            throw new Error(
-                JSON.stringify(result.errors || result)
-            );
+            throw new Error(JSON.stringify(result.errors || result));
         }
 
         const accounts = result.data?.viewer?.accounts || [];
-        const rows = accounts[0]?.rumPageloadEventsAdaptiveGroups || [];
+        const account = accounts[0];
 
-        const continents = {
-            Asia: 0,
-            Europe: 0,
-            Americas: 0,
-            Africa: 0,
-            Oceania: 0
-        };
-
-        let totalVisits = 0;
-
-        for (const row of rows) {
-            const country = row.dimensions.countryName;
-            const visits = row.sum?.visits || 0;
-            const continent = getContinent(country);
-
-            totalVisits += visits;
-
-            if (continent) {
-                continents[continent] += visits;
-            }
+        if (!account) {
+            throw new Error("Account not found or token has no access.");
         }
 
         return Response.json({
             success: true,
-            period: "30 days",
-            totalVisits,
-            continents
+            diagnostic: true,
+            accountCount: accounts.length,
+            withoutSiteTag: {
+                rowCount: account.allSites.length,
+                data: account.allSites
+            },
+            withSiteTag: {
+                rowCount: account.selectedSite.length,
+                data: account.selectedSite
+            }
         });
 
     } catch (error) {
