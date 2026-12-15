@@ -228,11 +228,73 @@ footer p {
     margin-top: 13px;
 }
 
+/* WEBSITE AUDIENCE */
+
 .visitor {
-    margin-top: 18px;
+    margin-top: 22px;
+    color: #888;
+    text-align: center;
+}
+
+.audience-title {
     font-size: 10px;
     letter-spacing: 2px;
-    color: #888;
+    margin-bottom: 16px;
+}
+
+.audience-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.audience-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.audience-item span {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+}
+
+.audience-item strong {
+    font-size: 13px;
+    font-weight: normal;
+    color: #bbb;
+    font-variant-numeric: tabular-nums;
+}
+
+#audience-total {
+    margin-top: 16px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #aaa;
+}
+
+/* FOOTER CREDIT */
+
+.footer-credit {
+    margin-top: 28px;
+    color: #999;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.footer-credit .credit-name {
+    font-family: Georgia, serif;
+    font-size: 19px;
+    color: #eeeae2;
+    margin-top: 4px;
+}
+
+.footer-credit .developer-credit {
+    margin-top: 14px;
 }
 
 /* PHOTO PROTECTION */
@@ -265,7 +327,10 @@ img {
     cursor: pointer;
 }
 
+/* MOBILE */
+
 @media (max-width: 700px) {
+
     header {
         height: auto;
         padding: 22px 6%;
@@ -305,6 +370,24 @@ img {
 
     .section-heading h2 {
         font-size: 28px;
+    }
+
+    .audience-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        row-gap: 20px;
+        max-width: 360px;
+    }
+
+    .audience-item span {
+        font-size: 9px;
+    }
+
+    .audience-item strong {
+        font-size: 13px;
+    }
+
+    .footer-credit {
+        margin-top: 25px;
     }
 }
 </style>
@@ -349,6 +432,7 @@ img {
     </div>
 
     <div class="artwork-grid">
+
         <article class="artwork-card">
             <img src="images/featured-landscape.webp"
                  alt="Landscape photography"
@@ -362,15 +446,18 @@ img {
                  draggable="false">
             <h3>Nature</h3>
         </article>
+
     </div>
 </section>
 
 <section class="collections" id="collections">
+
     <div class="section-heading">
         <h2>Collections</h2>
     </div>
 
     <div class="collection-grid">
+
         <a href="gallery.html?category=landscape"
            class="collection-card">
             <img src="images/landscape.webp"
@@ -386,10 +473,12 @@ img {
                  draggable="false">
             <h3>Nature →</h3>
         </a>
+
     </div>
 </section>
 
 <section class="artist" id="about">
+
     <img src="images/ivan-adzikr.webp"
          alt="Ivan Adzikr"
          draggable="false">
@@ -408,46 +497,92 @@ img {
 
         <p class="artist-name">Ivan Adzikr</p>
     </div>
+
 </section>
 
 </main>
 
 <footer>
+
     <div class="logo">nar4frame</div>
 
     <p>Photography Without Limits · Beyond Every Frame</p>
+
     <p>Instagram: @nar4frame</p>
 
+    <!-- WEBSITE AUDIENCE -->
+
     <div class="visitor" id="website-audience">
-        <div>WEBSITE AUDIENCE</div>
-        <div id="audience-regions">ASIA · EUROPE · AMERICAS · AFRICA · OCEANIA</div>
+
+        <div class="audience-title">
+            WEBSITE AUDIENCE
+        </div>
+
+        <div class="audience-grid">
+
+            <div class="audience-item">
+                <span>ASIA</span>
+                <strong id="audience-asia">0</strong>
+            </div>
+
+            <div class="audience-item">
+                <span>EUROPE</span>
+                <strong id="audience-europe">0</strong>
+            </div>
+
+            <div class="audience-item">
+                <span>AMERICAS</span>
+                <strong id="audience-americas">0</strong>
+            </div>
+
+            <div class="audience-item">
+                <span>AFRICA</span>
+                <strong id="audience-africa">0</strong>
+            </div>
+
+            <div class="audience-item">
+                <span>OCEANIA</span>
+                <strong id="audience-oceania">0</strong>
+            </div>
+
+        </div>
+
         <div id="audience-total">Loading...</div>
+
     </div>
 
-    <div class="footer-credit" style="margin-top:28px; color:#999; font-size:11px; line-height:1.8;">
-    <div style="font-style:italic; letter-spacing:1px;">
-        Photography &amp; Creative Direction
+    <!-- PHOTOGRAPHER AND WEBSITE CREDIT -->
+
+    <div class="footer-credit">
+
+        <div>
+            <em>Photography &amp; Creative Direction</em>
+        </div>
+
+        <div class="credit-name">
+            Ivan Adzikr
+        </div>
+
+        <div class="developer-credit">
+            Designed &amp; Developed by nar4frame
+        </div>
+
     </div>
 
-    <div style="font-family:Georgia,serif; font-size:19px; color:#eeeae2; margin-top:4px;">
-        Ivan Adzikr
-    </div>
+    <p>© 2026 nar4frame. All Rights Reserved.</p>
 
-    <div style="margin-top:14px;">
-        Designed &amp; Developed by nar4frame
-    </div>
-</div>
-
-<p>© 2026 nar4frame. All Rights Reserved.</p>
 </footer>
 
 <script>
+
 /* DISABLE RIGHT CLICK */
+
 document.addEventListener("contextmenu", function(event) {
     event.preventDefault();
 });
 
 /* DISABLE IMAGE DRAG */
+
 document.addEventListener("dragstart", function(event) {
     if (event.target.tagName === "IMG") {
         event.preventDefault();
@@ -455,30 +590,62 @@ document.addEventListener("dragstart", function(event) {
 });
 
 /* DISABLE IMAGE SELECTION */
+
 document.addEventListener("selectstart", function(event) {
     if (event.target.tagName === "IMG") {
         event.preventDefault();
     }
 });
+
 </script>
+
 <script>
+
+/* WEBSITE AUDIENCE DATA */
+
 fetch("/api/audience")
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Audience API unavailable");
+        }
+
+        return response.json();
+    })
     .then(data => {
-        if (!data.success) return;
 
-        const continents = data.continents;
+        if (!data.success) {
+            throw new Error("Audience data unavailable");
+        }
 
-        document.getElementById("audience-regions").textContent =
-            `ASIA ${continents.Asia} · EUROPE ${continents.Europe} · AMERICAS ${continents.Americas} · AFRICA ${continents.Africa} · OCEANIA ${continents.Oceania}`;
+        const continents = data.continents || {};
+
+        document.getElementById("audience-asia").textContent =
+            (continents.Asia || 0).toLocaleString("en-US");
+
+        document.getElementById("audience-europe").textContent =
+            (continents.Europe || 0).toLocaleString("en-US");
+
+        document.getElementById("audience-americas").textContent =
+            (continents.Americas || 0).toLocaleString("en-US");
+
+        document.getElementById("audience-africa").textContent =
+            (continents.Africa || 0).toLocaleString("en-US");
+
+        document.getElementById("audience-oceania").textContent =
+            (continents.Oceania || 0).toLocaleString("en-US");
 
         document.getElementById("audience-total").textContent =
-            data.totalVisits.toLocaleString("en-US") + " VISITS";
+            (data.totalVisits || 0).toLocaleString("en-US") + " VISITS";
+
     })
     .catch(() => {
+
         document.getElementById("audience-total").textContent =
             "DATA UNAVAILABLE";
+
     });
+
 </script>
+
 </body>
 </html>
