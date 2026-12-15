@@ -1,5 +1,13 @@
 [
   {
+    "id": "20261215114123-along-the-riverside",
+    "category": "nature",
+    "title": "Along the Riverside",
+    "location": "Kyoto, Japan",
+    "image": "images/uploads/nature-20261215114123-along-the-riverside.webp",
+    "createdAt": "2026-12-15T11:41:23.740Z"
+  },
+  {
     "id": "20261215113945-kyoto-in-autumn",
     "category": "nature",
     "title": "Kyoto in Autumn",
