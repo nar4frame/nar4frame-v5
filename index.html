@@ -510,8 +510,6 @@ img {
 
     <p>Instagram: @nar4frame</p>
 
-    <!-- WEBSITE AUDIENCE -->
-
     <div class="visitor" id="website-audience">
 
         <div class="audience-title">
@@ -550,8 +548,6 @@ img {
         <div id="audience-total">Loading...</div>
 
     </div>
-
-    <!-- PHOTOGRAPHER AND WEBSITE CREDIT -->
 
     <div class="footer-credit">
 
@@ -601,8 +597,6 @@ document.addEventListener("selectstart", function(event) {
 
 <script>
 
-    <script>
-
 /* HOMEPAGE PHOTO MANAGEMENT */
 
 fetch("/api/homepage")
@@ -610,6 +604,7 @@ fetch("/api/homepage")
         if (!response.ok) {
             throw new Error("Homepage API unavailable");
         }
+
         return response.json();
     })
     .then(data => {
@@ -654,6 +649,8 @@ fetch("/api/homepage")
     });
 
 </script>
+
+<script>
 
 /* WEBSITE AUDIENCE DATA */
 
