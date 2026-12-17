@@ -16,7 +16,7 @@ label{display:block;margin:20px 0 8px}
 input,select{width:100%;padding:14px;border:1px solid #ddd;background:white;font:inherit}
 button{padding:13px 22px;border:0;background:#222;color:#fff;cursor:pointer}
 button:disabled{opacity:.5;cursor:wait}
-#status,#manageStatus{margin-top:15px;line-height:1.5;color:#555}
+#status,#manageStatus,#homepageStatus{margin-top:15px;line-height:1.5;color:#555}
 #preview{display:none;width:100%;max-height:360px;object-fit:contain;margin-top:14px;background:#e9e8e4}
 small{color:#777}
 .panel{border-top:1px solid #ddd;margin-top:45px;padding-top:30px}
@@ -26,6 +26,9 @@ small{color:#777}
 .photo-info h3{font-size:16px;font-weight:normal;margin:0 0 7px}
 .photo-info p{font-size:12px;color:#888;margin:0 0 10px}
 .delete-button{background:#8d2929;padding:9px 15px;font-size:12px}
+.home-slot{margin-bottom:28px}
+.home-preview{display:none;width:100%;max-height:220px;object-fit:cover;margin-top:10px;background:#e9e8e4}
+.home-help{font-size:12px;color:#888;margin-top:6px}
 footer{margin-top:42px;color:#888;font-size:12px}
 @media(max-width:500px){
 .photo-item{grid-template-columns:90px 1fr;gap:12px}
@@ -72,6 +75,46 @@ Upload Photo
 </form>
 
 <section class="panel">
+<h2>Homepage Management</h2>
+<p class="home-help">Choose photos from your existing Gallery collection.</p>
+
+<div class="home-slot">
+<label for="featuredLandscape">Featured Landscape</label>
+<select id="featuredLandscape">
+<option value="">No photo selected</option>
+</select>
+<img id="previewFeaturedLandscape" class="home-preview" alt="Featured Landscape preview">
+</div>
+
+<div class="home-slot">
+<label for="featuredNature">Featured Nature</label>
+<select id="featuredNature">
+<option value="">No photo selected</option>
+</select>
+<img id="previewFeaturedNature" class="home-preview" alt="Featured Nature preview">
+</div>
+
+<div class="home-slot">
+<label for="landscapeCover">Landscape Collection Cover</label>
+<select id="landscapeCover">
+<option value="">No photo selected</option>
+</select>
+<img id="previewLandscapeCover" class="home-preview" alt="Landscape Collection Cover preview">
+</div>
+
+<div class="home-slot">
+<label for="natureCover">Nature Collection Cover</label>
+<select id="natureCover">
+<option value="">No photo selected</option>
+</select>
+<img id="previewNatureCover" class="home-preview" alt="Nature Collection Cover preview">
+</div>
+
+<button id="saveHomepage" type="button">Save Homepage Selection</button>
+<div id="homepageStatus" role="status"></div>
+</section>
+
+<section class="panel">
 <h2>Manage Photos</h2>
 
 <button id="loadButton" type="button">Load Photos</button>
@@ -96,10 +139,25 @@ const loadButton = document.getElementById("loadButton");
 const manageStatus = document.getElementById("manageStatus");
 const photoList = document.getElementById("photoList");
 
+const homepageStatus = document.getElementById("homepageStatus");
+const saveHomepageButton = document.getElementById("saveHomepage");
+
+const homepageFields = [
+    "featuredLandscape",
+    "featuredNature",
+    "landscapeCover",
+    "natureCover"
+];
+
 let selectedFile = null;
+let allPhotos = [];
 
 function getKey() {
     return adminKey.value.trim();
+}
+
+function imageUrl(photo) {
+    return "/" + photo.image;
 }
 
 fileInput.addEventListener("change", () => {
@@ -222,6 +280,117 @@ form.addEventListener("submit", async event => {
     }
 });
 
+// HOMEPAGE PREVIEW
+function updateHomepagePreview(field) {
+    const select = document.getElementById(field);
+    const image = document.getElementById("preview" + field.charAt(0).toUpperCase() + field.slice(1));
+
+    const photo = allPhotos.find(item => item.id === select.value);
+
+    if (!photo) {
+        image.removeAttribute("src");
+        image.style.display = "none";
+        return;
+    }
+
+    image.src = imageUrl(photo);
+    image.style.display = "block";
+}
+
+// POPULATE HOMEPAGE SELECTORS
+function populateHomepageSelectors(config = {}) {
+    homepageFields.forEach(field => {
+        const select = document.getElementById(field);
+        const category = field.toLowerCase().includes("landscape")
+            ? "landscape"
+            : "nature";
+
+        select.replaceChildren();
+
+        const emptyOption = document.createElement("option");
+        emptyOption.value = "";
+        emptyOption.textContent = "No photo selected";
+        select.appendChild(emptyOption);
+
+        allPhotos
+            .filter(photo => photo.category === category)
+            .forEach(photo => {
+                const option = document.createElement("option");
+                option.value = photo.id;
+                option.textContent = photo.title;
+                select.appendChild(option);
+            });
+
+        select.value = config[field] || "";
+        updateHomepagePreview(field);
+
+        select.addEventListener("change", () => {
+            updateHomepagePreview(field);
+        });
+    });
+}
+
+// LOAD HOMEPAGE CONFIGURATION
+async function loadHomepage() {
+    try {
+        const response = await fetch("/api/homepage");
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw Error(result.error || "Could not load homepage settings.");
+        }
+
+        populateHomepageSelectors(result.config || {});
+
+        homepageStatus.textContent = "Homepage settings loaded.";
+
+    } catch (error) {
+        homepageStatus.textContent = error.message;
+    }
+}
+
+// SAVE HOMEPAGE CONFIGURATION
+saveHomepageButton.addEventListener("click", async () => {
+    if (!getKey()) {
+        homepageStatus.textContent = "Enter your Admin Key first.";
+        return;
+    }
+
+    saveHomepageButton.disabled = true;
+    homepageStatus.textContent = "Saving homepage selection…";
+
+    try {
+        const config = {};
+
+        homepageFields.forEach(field => {
+            config[field] = document.getElementById(field).value;
+        });
+
+        const response = await fetch("/api/homepage", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Admin-Key": getKey()
+            },
+            body: JSON.stringify(config)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw Error(result.error || "Could not save homepage selection.");
+        }
+
+        homepageStatus.textContent =
+            "Homepage selection saved successfully.";
+
+    } catch (error) {
+        homepageStatus.textContent = error.message || "Save failed.";
+    } finally {
+        saveHomepageButton.disabled = false;
+    }
+});
+
 // LOAD PHOTOS
 async function loadPhotos() {
     if (!getKey()) {
@@ -246,21 +415,23 @@ async function loadPhotos() {
             throw Error(result.error || "Could not load photos.");
         }
 
-        const photos = result.photos || [];
+        allPhotos = result.photos || [];
 
-        if (photos.length === 0) {
+        await loadHomepage();
+
+        if (allPhotos.length === 0) {
             manageStatus.textContent = "No photos found.";
             return;
         }
 
-        manageStatus.textContent = photos.length + " photos found.";
+        manageStatus.textContent = allPhotos.length + " photos found.";
 
-        photos.forEach(photo => {
+        allPhotos.forEach(photo => {
             const item = document.createElement("div");
             item.className = "photo-item";
 
             const img = document.createElement("img");
-            img.src = "/" + photo.image;
+            img.src = imageUrl(photo);
             img.alt = photo.title;
 
             const info = document.createElement("div");
