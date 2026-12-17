@@ -3,6 +3,7 @@ const OWNER = "nar4frame";
 const REPO = "nar4frame-v5";
 const BRANCH = "main";
 const DATA_PATH = "data/photos.json";
+const HOMEPAGE_PATH = "data/homepage.json";
 
 function json(data, status = 200) {
     return new Response(JSON.stringify(data), {
@@ -62,6 +63,16 @@ async function getPhotos(token) {
     };
 }
 
+// READ HOMEPAGE CONFIGURATION
+async function getHomepageConfig(token) {
+    const file = await gh(
+        `/repos/${OWNER}/${REPO}/contents/${HOMEPAGE_PATH}?ref=${BRANCH}`,
+        token
+    );
+
+    return JSON.parse(decodeBase64UTF8(file.content));
+}
+
 // LOAD PHOTO LIST
 export async function onRequestGet({ request, env }) {
     try {
@@ -112,6 +123,27 @@ export async function onRequestDelete({ request, env }) {
 
         if (!photo) {
             return json({ error: "Photo not found." }, 404);
+        }
+
+        // CHECK HOMEPAGE PHOTO REFERENCES
+        const homepage = await getHomepageConfig(env.GITHUB_TOKEN);
+
+        const homepageSlots = [
+            "featuredLandscape",
+            "featuredNature",
+            "landscapeCover",
+            "natureCover"
+        ];
+
+        const usedInHomepage = homepageSlots.some(
+            slot => homepage[slot] === photoId
+        );
+
+        if (usedInHomepage) {
+            return json({
+                success: false,
+                error: "This photo is currently used on the Homepage. Replace or unselect it in Homepage Management before deleting."
+            }, 409);
         }
 
         const imagePath = String(photo.image || "");
