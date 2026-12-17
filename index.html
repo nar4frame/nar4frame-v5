@@ -601,6 +601,60 @@ document.addEventListener("selectstart", function(event) {
 
 <script>
 
+    <script>
+
+/* HOMEPAGE PHOTO MANAGEMENT */
+
+fetch("/api/homepage")
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Homepage API unavailable");
+        }
+        return response.json();
+    })
+    .then(data => {
+
+        if (!data.success || !data.selectedPhotos) return;
+
+        const photos = data.selectedPhotos;
+
+        function updateImage(selector, photo) {
+            if (!photo || !photo.image) return;
+
+            const element = document.querySelector(selector);
+
+            if (element) {
+                element.src = photo.image;
+            }
+        }
+
+        updateImage(
+            ".artwork-card:nth-child(1) img",
+            photos.featuredLandscape
+        );
+
+        updateImage(
+            ".artwork-card:nth-child(2) img",
+            photos.featuredNature
+        );
+
+        updateImage(
+            ".collection-card:nth-child(1) img",
+            photos.landscapeCover
+        );
+
+        updateImage(
+            ".collection-card:nth-child(2) img",
+            photos.natureCover
+        );
+
+    })
+    .catch(error => {
+        console.error("Homepage photos:", error);
+    });
+
+</script>
+
 /* WEBSITE AUDIENCE DATA */
 
 fetch("/api/audience")
