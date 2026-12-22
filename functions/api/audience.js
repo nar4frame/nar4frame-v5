@@ -4,19 +4,24 @@ const SITE_TAG = "ae3d1a597a8b4c2db466827ba48edc42";
 const GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
 
 const CONTINENTS = {
-    Asia: "AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KR KW KZ LA LB LK LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TM TR TW UZ VN YE",
-    Europe: "AD AL AT AX BA BE BG BY CH CZ DE DK EE ES FI FO GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA",
-    Africa: "AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RW SC SD SL SN SO SS ST SZ TD TG TN TZ UG ZA ZM ZW",
-    Americas: "AG AR AW BB BZ BO BR BS CA CL CO CR CU DM DO EC GD GT GY HN HT JM KN LC MX NI PA PE PR PY SR SV TT US UY VC VE",
+    Asia: "AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KR KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TM TR TW UZ VN YE",
+    Europe: "AD AL AT AX BA BE BG BY CH CZ DE DK EE ES FI FO GB GG GI GR HR HU IE IM IS IT JE LI LT LU MC MD ME MK NL NO PL PT RO RS SE SI SK SM UA VA",
+    Africa: "AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RW SC SD SL SN SO SS ST SZ TD TG UG ZA ZM ZW",
+    Americas: "AG AR AW BB BZ BO BR BS CA CL CO CR CU DM DO EC GD GY HN HT JM KN LC MX NI PA PE PR PY SR SV TT US UY VC VE",
     Oceania: "AS AU FJ FM GU KI MH MP NC NR NZ PF PG PW SB TO TV VU WS"
 };
 
 function getContinent(country) {
+    if (!country) return null;
+
+    const code = String(country).trim().toUpperCase();
+
     for (const [continent, countries] of Object.entries(CONTINENTS)) {
-        if (countries.split(" ").includes(country)) {
+        if (countries.split(" ").includes(code)) {
             return continent;
         }
     }
+
     return null;
 }
 
@@ -86,6 +91,7 @@ export async function onRequestGet({ env }) {
         };
 
         let totalVisits = 0;
+        const rawCountries = [];
 
         for (const row of rows) {
             const country = row.dimensions?.countryName;
@@ -97,14 +103,21 @@ export async function onRequestGet({ env }) {
             if (continent) {
                 continents[continent] += visits;
             }
+
+            rawCountries.push({
+                country,
+                visits,
+                continent
+            });
         }
 
         return Response.json({
-    success: true,
-    period: "30 days",
-    totalVisits,
-    continents
-});
+            success: true,
+            period: "30 days",
+            totalVisits,
+            continents,
+            rawCountries
+        });
 
     } catch (error) {
         return Response.json({
