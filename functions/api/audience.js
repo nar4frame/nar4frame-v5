@@ -100,11 +100,15 @@ export async function onRequestGet({ env }) {
         }
 
         return Response.json({
-            success: true,
-            period: "30 days",
-            totalVisits,
-            continents
-        });
+    success: true,
+    period: "30 days",
+    totalVisits,
+    continents,
+    debugCountries: rows.map(row => ({
+        country: row.dimensions?.countryName,
+        visits: Number(row.sum?.visits || 0)
+    }))
+});
 
     } catch (error) {
         return Response.json({
