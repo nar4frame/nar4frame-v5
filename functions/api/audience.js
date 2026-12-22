@@ -1,13 +1,19 @@
 const ACCOUNT_ID = "12ccbc16e60764e29cfc03d0f9412246";
-const SITE_TAG = "ae3d1a597a8b4c2db466827ba48edc42";
+
+// SITE TAG KHUSUS nar4frame.com
+const SITE_TAG = "dc4e88d88af74072923afab47efbbc9e";
 
 const GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
 
 const CONTINENTS = {
-    Asia: "AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KR KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TM TR TW UZ VN YE",
-    Europe: "AD AL AT AX BA BE BG BY CH CZ DE DK EE ES FI FO GB GG GI GR HR HU IE IM IS IT JE LI LT LU MC MD ME MK NL NO PL PT RO RS SE SI SK SM UA VA",
-    Africa: "AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RW SC SD SL SN SO SS ST SZ TD TG UG ZA ZM ZW",
+    Asia: "AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TM TR TW UZ VN YE",
+    
+    Europe: "AD AL AT AX BA BE BG BY CH CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA",
+
+    Africa: "AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RW SC SD SL SN SO SS ST SZ TD TG TN TZ UG ZA ZM ZW",
+
     Americas: "AG AR AW BB BZ BO BR BS CA CL CO CR CU DM DO EC GD GY HN HT JM KN LC MX NI PA PE PR PY SR SV TT US UY VC VE",
+
     Oceania: "AS AU FJ FM GU KI MH MP NC NR NZ PF PG PW SB TO TV VU WS"
 };
 
@@ -35,6 +41,7 @@ export async function onRequestGet({ env }) {
 
         const end = new Date();
         const start = new Date();
+
         start.setDate(start.getDate() - 30);
 
         const query = `
@@ -76,10 +83,13 @@ export async function onRequestGet({ env }) {
         const result = await response.json();
 
         if (!response.ok || result.errors) {
-            throw new Error(JSON.stringify(result.errors || result));
+            throw new Error(
+                JSON.stringify(result.errors || result)
+            );
         }
 
         const accounts = result.data?.viewer?.accounts || [];
+
         const rows = accounts[0]?.rumPageloadEventsAdaptiveGroups || [];
 
         const continents = {
@@ -96,6 +106,7 @@ export async function onRequestGet({ env }) {
         for (const row of rows) {
             const country = row.dimensions?.countryName;
             const visits = Number(row.sum?.visits || 0);
+
             const continent = getContinent(country);
 
             totalVisits += visits;
