@@ -1,16 +1,13 @@
-const ACCOUNT_ID = "12ccbc16e60764e29cfc03d0f9412246";
-
-// SITE TAG KHUSUS nar4frame.com
-const SITE_TAG = "dc4e88d88af74072923afab47efbbc9e";
+const ZONE_ID = "eba152607524213a45249e39b0305fc1";
 
 const GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
 
 const CONTINENTS = {
     Asia: "AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA SA SG SY TH TJ TM TR TW UZ VN YE",
-    
+
     Europe: "AD AL AT AX BA BE BG BY CH CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA",
 
-    Africa: "AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RW SC SD SL SN SO SS ST SZ TD TG TN TZ UG ZA ZM ZW",
+    Africa: "AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RW SC SD SL SN SO SS ST SZ TD TG UG ZA ZM ZW",
 
     Americas: "AG AR AW BB BZ BO BR BS CA CL CO CR CU DM DO EC GD GY HN HT JM KN LC MX NI PA PE PR PY SR SV TT US UY VC VE",
 
@@ -47,15 +44,16 @@ export async function onRequestGet({ env }) {
         const query = `
             query {
                 viewer {
-                    accounts(filter: {
-                        accountTag: "${ACCOUNT_ID}"
+                    zones(filter: {
+                        zoneTag: "${ZONE_ID}"
                     }) {
-                        rumPageloadEventsAdaptiveGroups(
+                        httpRequestsAdaptiveGroups(
                             limit: 100
                             filter: {
-                                siteTag: "${SITE_TAG}"
                                 datetime_geq: "${start.toISOString()}"
-                                datetime_leq: "${end.toISOString()}"
+                                datetime_lt: "${end.toISOString()}"
+                                requestSource: "eyeball"
+                                clientRequestHTTPHost: "nar4frame.com"
                             }
                             orderBy: [sum_visits_DESC]
                         ) {
@@ -63,7 +61,7 @@ export async function onRequestGet({ env }) {
                                 visits
                             }
                             dimensions {
-                                countryName
+                                clientCountryName
                             }
                         }
                     }
@@ -88,9 +86,10 @@ export async function onRequestGet({ env }) {
             );
         }
 
-        const accounts = result.data?.viewer?.accounts || [];
+        const zones = result.data?.viewer?.zones || [];
 
-        const rows = accounts[0]?.rumPageloadEventsAdaptiveGroups || [];
+        const rows =
+            zones[0]?.httpRequestsAdaptiveGroups || [];
 
         const continents = {
             Asia: 0,
@@ -101,10 +100,11 @@ export async function onRequestGet({ env }) {
         };
 
         let totalVisits = 0;
+
         const rawCountries = [];
 
         for (const row of rows) {
-            const country = row.dimensions?.countryName;
+            const country = row.dimensions?.clientCountryName;
             const visits = Number(row.sum?.visits || 0);
 
             const continent = getContinent(country);
@@ -124,6 +124,8 @@ export async function onRequestGet({ env }) {
 
         return Response.json({
             success: true,
+            source: "Cloudflare Zone Analytics",
+            domain: "nar4frame.com",
             period: "30 days",
             totalVisits,
             continents,
