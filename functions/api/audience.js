@@ -1,4 +1,5 @@
 const VISITOR_PREFIX = "visitor:";
+const HISTORICAL_BASELINE = 9090;
 
 function isBot(userAgent) {
     return /bot|crawler|spider|headless|curl|wget|python|monitor|preview|facebookexternalhit|whatsapp|telegram/i.test(userAgent);
@@ -25,6 +26,7 @@ export async function onRequestGet({ request, env }) {
         const cookieMatch = cookieHeader.match(/(?:^|;\s*)nr_visitor_id=([a-f0-9-]+)/i);
 
         let visitorId = cookieMatch?.[1];
+
         const headers = new Headers({
             "Cache-Control": "no-store"
         });
@@ -67,7 +69,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 async function getTotalVisitors(kv) {
-    let total = 0;
+    let total = HISTORICAL_BASELINE;
     let cursor;
 
     do {
