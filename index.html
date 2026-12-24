@@ -599,34 +599,17 @@ fetch("/api/homepage")
 
 /* WEBSITE AUDIENCE DATA */
 
-fetch("/api/audience")
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Audience API unavailable");
-        }
+<div class="visitor" id="website-audience">
 
-        return response.json();
-    })
-    .then(data => {
+    <div class="audience-title">
+        WEBSITE AUDIENCE
+    </div>
 
-        if (
-            !data.success ||
-            typeof data.totalVisits !== "number"
-        ) {
-            throw new Error("Audience data unavailable");
-        }
+    <div id="audience-total">
+        Loading...
+    </div>
 
-        document.getElementById("audience-total").textContent =
-            data.totalVisits.toLocaleString("en-US");
-
-    })
-    .catch(() => {
-
-        document.getElementById("audience-total").textContent =
-            "DATA UNAVAILABLE";
-
-    });
-
+</div>
 </script>
 </body>
 </html>
