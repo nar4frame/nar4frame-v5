@@ -664,29 +664,15 @@ fetch("/api/audience")
     })
     .then(data => {
 
-        if (!data.success) {
+        if (
+            !data.success ||
+            typeof data.totalVisits !== "number"
+        ) {
             throw new Error("Audience data unavailable");
         }
 
-        const continents = data.continents || {};
-
-        document.getElementById("audience-asia").textContent =
-            (continents.Asia || 0).toLocaleString("en-US");
-
-        document.getElementById("audience-europe").textContent =
-            (continents.Europe || 0).toLocaleString("en-US");
-
-        document.getElementById("audience-americas").textContent =
-            (continents.Americas || 0).toLocaleString("en-US");
-
-        document.getElementById("audience-africa").textContent =
-            (continents.Africa || 0).toLocaleString("en-US");
-
-        document.getElementById("audience-oceania").textContent =
-            (continents.Oceania || 0).toLocaleString("en-US");
-
         document.getElementById("audience-total").textContent =
-            (data.totalVisits || 0).toLocaleString("en-US") + " VISITS";
+            data.totalVisits.toLocaleString("en-US");
 
     })
     .catch(() => {
@@ -695,8 +681,6 @@ fetch("/api/audience")
             "DATA UNAVAILABLE";
 
     });
-
-</script>
 
 </body>
 </html>
