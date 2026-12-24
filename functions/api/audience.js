@@ -1,106 +1,86 @@
-const ZONE_ID = "eba152607524213a45249e39b0305fc1";
+const VISITOR_PREFIX = "visitor:";
 
-const GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
+function isBot(userAgent) {
+    return /bot|crawler|spider|headless|curl|wget|python|monitor|preview|facebookexternalhit|whatsapp|telegram/i.test(userAgent);
+}
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
     try {
-        const token = env.CF_ANALYTICS_TOKEN;
+        const kv = env.VISITOR_STATS;
 
-        if (!token) {
-            throw new Error("CF_ANALYTICS_TOKEN is missing.");
+        if (!kv) {
+            throw new Error("VISITOR_STATS binding is missing.");
         }
 
-        const end = new Date();
-        const start = new Date();
+        const userAgent = request.headers.get("User-Agent") || "";
 
-        start.setDate(start.getDate() - 30);
+        if (isBot(userAgent)) {
+            return Response.json({
+                success: true,
+                totalVisits: await getTotalVisitors(kv)
+            });
+        }
 
-        const query = `
-            query AudienceStats(
-                $zoneTag: string,
-                $start: Time,
-                $end: Time
-            ) {
-                viewer {
-                    zones(filter: {
-                        zoneTag: $zoneTag
-                    }) {
-                        httpRequestsAdaptiveGroups(
-                            limit: 100
-                            filter: {
-                                datetime_geq: $start
-                                datetime_lt: $end
-                                requestSource: "eyeball"
-                                clientRequestHttpHost: "nar4frame.com"
-                            }
-                        ) {
-                            sum {
-                                visits
-                            }
-                        }
-                    }
-                }
-            }
-        `;
+        const cookieHeader = request.headers.get("Cookie") || "";
+        const cookieMatch = cookieHeader.match(/(?:^|;\s*)nr_visitor_id=([a-f0-9-]+)/i);
 
-        const response = await fetch(GRAPHQL_URL, {
-            method: "POST",
-            headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                query,
-                variables: {
-                    zoneTag: ZONE_ID,
-                    start: start.toISOString(),
-                    end: end.toISOString()
-                }
-            })
+        let visitorId = cookieMatch?.[1];
+        const headers = new Headers({
+            "Cache-Control": "no-store"
         });
 
-        const result = await response.json();
+        if (!visitorId) {
+            visitorId = crypto.randomUUID().replace(/-/g, "");
 
-        if (!response.ok) {
-            throw new Error(
-                `Cloudflare HTTP Error ${response.status}: ${JSON.stringify(result)}`
+            await kv.put(
+                `${VISITOR_PREFIX}${visitorId}`,
+                new Date().toISOString()
+            );
+
+            headers.append(
+                "Set-Cookie",
+                `nr_visitor_id=${visitorId}; Max-Age=315360000; Path=/; Secure; SameSite=Lax`
             );
         }
 
-        if (result.errors) {
-            throw new Error(
-                `Cloudflare GraphQL Error: ${JSON.stringify(result.errors)}`
-            );
-        }
-
-        const zones = result.data?.viewer?.zones || [];
-
-        if (!zones.length) {
-            throw new Error("No analytics zone data returned.");
-        }
-
-        const rows = zones[0].httpRequestsAdaptiveGroups || [];
-
-        const totalVisits = rows.reduce((total, row) => {
-            return total + Number(row.sum?.visits || 0);
-        }, 0);
+        const totalVisits = await getTotalVisitors(kv);
 
         return Response.json({
             success: true,
-            source: "Cloudflare Zone Analytics",
+            source: "Cloudflare KV",
             domain: "nar4frame.com",
-            period: "30 days",
+            period: "Lifetime",
             totalVisits
-        });
+        }, { headers });
 
     } catch (error) {
-
         return Response.json({
             success: false,
             error: error.message
         }, {
-            status: 500
+            status: 500,
+            headers: {
+                "Cache-Control": "no-store"
+            }
+        });
+    }
+}
+
+async function getTotalVisitors(kv) {
+    let total = 0;
+    let cursor;
+
+    do {
+        const result = await kv.list({
+            prefix: VISITOR_PREFIX,
+            limit: 1000,
+            cursor
         });
 
-    }
+        total += result.keys.length;
+        cursor = result.list_complete ? undefined : result.cursor;
+
+    } while (cursor);
+
+    return total;
 }
