@@ -242,39 +242,21 @@ footer p {
     margin-bottom: 16px;
 }
 
-.audience-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
-    max-width: 650px;
-    margin: 0 auto;
-}
-
-.audience-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-}
-
-.audience-item span {
-    font-size: 9px;
-    letter-spacing: 1.2px;
-}
-
-.audience-item strong {
-    font-size: 13px;
+#audience-total {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    color: #eeeae2;
     font-weight: normal;
-    color: #bbb;
+    letter-spacing: 1px;
+    margin-top: 8px;
     font-variant-numeric: tabular-nums;
 }
 
-#audience-total {
-    margin-top: 16px;
-    font-size: 10px;
-    letter-spacing: 2px;
-    color: #aaa;
+.audience-period {
+    margin-top: 9px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #888;
 }
 
 /* FOOTER CREDIT */
@@ -370,20 +352,6 @@ img {
 
     .section-heading h2 {
         font-size: 28px;
-    }
-
-    .audience-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        row-gap: 20px;
-        max-width: 360px;
-    }
-
-    .audience-item span {
-        font-size: 9px;
-    }
-
-    .audience-item strong {
-        font-size: 13px;
     }
 
     .footer-credit {
@@ -516,36 +484,13 @@ img {
             WEBSITE AUDIENCE
         </div>
 
-        <div class="audience-grid">
-
-            <div class="audience-item">
-                <span>ASIA</span>
-                <strong id="audience-asia">0</strong>
-            </div>
-
-            <div class="audience-item">
-                <span>EUROPE</span>
-                <strong id="audience-europe">0</strong>
-            </div>
-
-            <div class="audience-item">
-                <span>AMERICAS</span>
-                <strong id="audience-americas">0</strong>
-            </div>
-
-            <div class="audience-item">
-                <span>AFRICA</span>
-                <strong id="audience-africa">0</strong>
-            </div>
-
-            <div class="audience-item">
-                <span>OCEANIA</span>
-                <strong id="audience-oceania">0</strong>
-            </div>
-
+        <div id="audience-total">
+            Loading...
         </div>
 
-        <div id="audience-total">Loading...</div>
+        <div class="audience-period">
+            TOTAL VISITS · LAST 30 DAYS
+        </div>
 
     </div>
 
@@ -682,7 +627,6 @@ fetch("/api/audience")
 
     });
 
-    
 </script>
 </body>
 </html>
