@@ -252,13 +252,6 @@ footer p {
     font-variant-numeric: tabular-nums;
 }
 
-.audience-period {
-    margin-top: 9px;
-    font-size: 9px;
-    letter-spacing: 1.5px;
-    color: #888;
-}
-
 /* FOOTER CREDIT */
 
 .footer-credit {
@@ -488,10 +481,6 @@ img {
             Loading...
         </div>
 
-        <div class="audience-period">
-            TOTAL VISITS · LAST 30 DAYS
-        </div>
-
     </div>
 
     <div class="footer-credit">
@@ -599,17 +588,35 @@ fetch("/api/homepage")
 
 /* WEBSITE AUDIENCE DATA */
 
-<div class="visitor" id="website-audience">
+fetch("/api/audience")
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Audience API unavailable");
+        }
 
-    <div class="audience-title">
-        WEBSITE AUDIENCE
-    </div>
+        return response.json();
+    })
+    .then(data => {
 
-    <div id="audience-total">
-        Loading...
-    </div>
+        if (
+            !data.success ||
+            typeof data.totalVisits !== "number"
+        ) {
+            throw new Error("Audience data unavailable");
+        }
 
-</div>
+        document.getElementById("audience-total").textContent =
+            data.totalVisits.toLocaleString("en-US");
+
+    })
+    .catch(() => {
+
+        document.getElementById("audience-total").textContent =
+            "DATA UNAVAILABLE";
+
+    });
+
 </script>
+
 </body>
 </html>
