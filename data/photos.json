@@ -1,5 +1,13 @@
 [
   {
+    "id": "20261226072458-a-quiet-passage",
+    "category": "nature",
+    "title": "A Quiet Passage",
+    "location": "Kyoto, Japan",
+    "image": "images/uploads/nature-20261226072458-a-quiet-passage.webp",
+    "createdAt": "2026-12-26T07:24:58.352Z"
+  },
+  {
     "id": "20261226072030-where-the-wind-rests",
     "category": "nature",
     "title": "Where the Wind Rests",
