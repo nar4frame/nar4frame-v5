@@ -1,5 +1,13 @@
 [
   {
+    "id": "20261226071945-whispers-of-the-reeds",
+    "category": "nature",
+    "title": "Whispers of the Reeds",
+    "location": "Mt. Fuji, Japan",
+    "image": "images/uploads/nature-20261226071945-whispers-of-the-reeds.webp",
+    "createdAt": "2026-12-26T07:19:45.765Z"
+  },
+  {
     "id": "20261223190507-quiet-passage",
     "category": "landscape",
     "title": "Quiet Passage",
